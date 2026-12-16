@@ -3,14 +3,6 @@
   if (!Element.prototype.replaceChildren) {
     Element.prototype.replaceChildren=function(...items){this.textContent='';this.append(...items);};
   }
-  const probe=document.createElement('div');
-  probe.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden;';
-  probe.append(document.createElement('div'),document.createElement('div'));
-  document.body.append(probe);
-  if(!probe.scrollHeight)document.documentElement.classList.add('noGap');
-  probe.remove();
-  // Only the separate demonstration file embeds an immutable snapshot.
-  const demo = window.MAVOD_PREVIEW || null;
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => {
     const x=document.createElement(tag);
@@ -21,216 +13,241 @@
   const icon = name => { const node=el('i','ico i-'+name);node.setAttribute('aria-hidden','true');return node; };
   const btn = (cls,text,action) => {const b=el('button',cls,text);b.type='button';b.onclick=action;return b;};
   const norm = str=>str.toLowerCase().normalize('NFC').replace(/[қғҷҳӯӣё]/g,c=>({'қ':'к','ғ':'г','ҷ':'ч','ҳ':'х','ӯ':'у','ӣ':'и','ё':'е'})[c]).replace(/[_\s—–-]+/g,' ').trim();
-  const symbols={"Нақшаҳои дарсӣ":["NotebookPen",""],"Варақаҳои корӣ":["ClipboardList","gold"],"Санҷишҳо":["ListChecks","blue"],"Саволномаҳои тестӣ":["ListChecks","blue"],"Презентатсияҳо":["Presentation","rose"],"Айёниятҳо":["Image","lilac"]};
-  function styleOf(row){
-    if(Object.hasOwnProperty.call(symbols,row.kind))return symbols[row.kind];
-    if(/^(PNG|TIFF?|BMP|GIF|JPE?G|WEBP)$/.test(row.ext))return ['Image','lilac'];
-    if(/^(PDF|PPTX?|ODP)$/.test(row.ext))return [row.ext==='PDF'?'FileText':'Presentation','rose'];
-    if(/^(XLSX?|CSV|ODS)$/.test(row.ext))return ['FileSpreadsheet',''];
-    return ['FileText','blue'];
-  }
-  function emblem(name,color){const span=el('span','sigil soft '+color);span.append(icon(name));return span;}
-  const labels={all:'Ҳамаи маводҳо',subjects:'Фанҳои таълимӣ',saved:'Писандидаҳо'};
-  const size=bytes=> bytes<1024?bytes+' байт':bytes<1048576?Math.round(bytes/1024)+' КБ':(bytes/1048576).toFixed(1).replace('.',',')+' МБ';
-  let data=null,grade=5,view='all',subject='',kind='',format='',limit=30;
-  let version='',loading=false,ready=false,lastCheck=0,messageTimer;
-  let favorites=new Set();
-  const key='omuzgor.favorites.v1.'+(demo?'demo':location.pathname.replace(/index\.html$/,''));
-  try {favorites=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string'));}catch{}
-  const active=()=>data.grades.find(x=>x.grade===grade);
+  const menu=[
+    ['lessons','Нақшаҳои дарсӣ','NotebookPen','#16a34a'],
+    ['calendar','Нақшаҳои тақвимӣ','CalendarDays','#2563eb'],
+    ['class','Соатҳои тарбиявӣ','GraduationCap','#9333ea'],
+    ['quiz','Саволномаҳо','ListChecks','#ea580c'],
+    ['slides','Презентатсияҳо','Presentation','#0891b2'],
+    ['visual','Айёниятҳо','Images','#db2777'],
+    ['docs','Ҳуҷҷатҳо','FileText','#4f46e5'],
+    ['events','Сенарияҳо','Theater','#0d9488']
+  ];
+  const sectionOf=id=>menu.find(m=>m[0]===id)||menu[6];
+  const local=!!$('subjectsOnly') || location.protocol==='file:' || location.protocol==='content:';
+  const scope=location.pathname.replace(/index\.html$/,'');
+  const storageKey='omuzgor.favorites.v1.'+scope;
+  const noticeKey='omuzgor.seen.'+scope;
+  let data,version='',ready=false,loading=false,lastCheck=0,messageTimer;
+  let grade=5,view='home',choice='',subject='',section='',format='',limit=30;
+  let favorites=new Set(),unread=new Set();
+  const active=()=>data.grades.find(g=>g.grade===grade);
   const list=()=>active().items;
-  function tally(){
-    const counts=new Map();
-    for(const row of list())counts.set(row.subject,(counts.get(row.subject)||0)+1);
-    return counts;
+  const size=n=>n<1024?n+' байт':n<1048576?Math.round(n/1024)+' КБ':(n/1048576).toFixed(1).replace('.',',')+' МБ';
+  function read(key){
+    try{const a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a))return a;}catch{}
+    return null;
+  }
+  function persist(key,arr){
+    try{localStorage.setItem(key,JSON.stringify(arr));return true;}catch{return false;}
   }
   function signal(text){
     clearTimeout(messageTimer);$('toast').textContent=text;$('toast').hidden=false;
     messageTimer=setTimeout(()=>{$('toast').hidden=true;},2800);
   }
-  function reset(){
-    subject=kind=format='';$('query').value='';limit=30;
+  function close(){if($('modal').open)$('modal').close();$('details').replaceChildren();$('modalTitle').textContent='';}
+  function dialog(title){
+    $('modalTitle').textContent=title;$('details').replaceChildren();
+    if(!$('modal').open)$('modal').showModal();
+    $('modal').scrollTop=0;return $('details');
   }
-  function selectTab(name,choose=''){
-    view=name;reset();subject=choose;
-    if(ready)render();
-    window.scrollTo(0,0);
+  function resetFilter(){subject=section=format='';limit=30;}
+  function go(name,value=''){
+    if(!ready)return;
+    close();view=name;choice=value;resetFilter();$('search').value='';render();window.scrollTo(0,0);
   }
-  function fillOptions(field,options,chosen){
-    field.replaceChildren();
-    for(const [value,title] of options){
-      let option=el('option','',title);option.value=String(value);
-      option.selected=(String(value)===String(chosen));field.appendChild(option);
-    }
+  function back(){
+    if($('modal').open){close();return;}
+    if(view==='home'&&!$('search').value)go('menu');
+    else if(view==='subject')go('subjects');
+    else if(view==='saved'||view==='all')go('menu');
+    else go('home');
   }
-  function markButton(button,row){
-    const on=favorites.has(row.id);
-    button.setAttribute('aria-pressed',String(on));
-    button.setAttribute('aria-label',(on?'Аз писандидаҳо хориҷ кардан — ':'Ба писандидаҳо илова кардан — ')+row.title);
-    button.replaceChildren(icon(on?'BookmarkCheck':'Bookmark'));
+  function alertKey(r){return r.id+':'+r.rev;}
+  function seen(){
+    list().forEach(r=>unread.delete(alertKey(r)));
+    persist(noticeKey,data.grades.flatMap(g=>g.items.map(alertKey)).filter(k=>!unread.has(k)));
   }
-  function toggle(row){
-    if(favorites.has(row.id))favorites.delete(row.id);else favorites.add(row.id);
-    let ok=true;
-    try{localStorage.setItem(key,JSON.stringify([...favorites]));}catch{ok=false;}
+  function onUpdate(next){
+    const before=read(noticeKey);
+    const keys=next.grades.flatMap(g=>g.items.map(alertKey));
+    const prev=new Set(before||keys);
+    unread=new Set(keys.filter(k=>!prev.has(k)));
+    if(!before||!unread.size)persist(noticeKey,keys);
+
+    const present=new Set(next.grades.flatMap(g=>g.items.map(r=>r.id)));
+    favorites=new Set((read(storageKey)||[...favorites]).filter(k=>present.has(k)));
+    persist(storageKey,[...favorites]);
+  }
+  function toggle(r){
+    if(favorites.has(r.id))favorites.delete(r.id);else favorites.add(r.id);
+    if(!persist(storageKey,[...favorites]))signal('Хатчӯб то бастани барнома нигоҳ дошта мешавад.');
     render();
-    if(!ok)signal('Нишона фақат то бастани ин равзана мемонад.');
   }
-  function tile(row){
-    const [symbol,color]=styleOf(row);
-    const box=el('article','tile soft '+color);
-    const type=el('div','kind');type.append(emblem(symbol,color),el('span','',row.kind));
-    const top=el('h3');
-    const open=btn('hit',row.title,()=>details(row));top.append(open);
-    const star=btn('circle star','',()=>toggle(row));
-    markButton(star,row);
-    const meta=el('div','meta');
-    meta.append(el('span','ext',row.ext),el('span','',size(row.bytes)),icon('ArrowRight'));
-    box.append(type,top,el('p','sub',row.subject),meta,star);
-    return box;
+  function showFile(r){
+    const panel=dialog(r.title);
+    panel.append(el('p','desc','Синфи '+grade+' · '+r.subject+' · '+size(r.bytes)));
+    if(r.excerpt)panel.append(el('p','note',r.excerpt));
+    else panel.append(el('p','desc','Пешнамоиши матн дастрас нест.'));
+    const on=favorites.has(r.id);
+    const b=btn('secondary',on?'Аз писандидаҳо хориҷ кардан':'Ба писандидаҳо илова кардан',()=>{close();toggle(r);});
+    b.prepend(icon(on?'BookmarkCheck':'Bookmark'));panel.append(b);
   }
-  function noResults(text,description,action,actionText='Тоза кардан'){
-    const box=el('div','message');box.append(icon(view==='saved'?'Bookmark':'FolderOpen'),el('h2','',text));
-    if(description)box.append(el('p','',description));
-    if(action)box.append(btn('line',actionText,action));$('results').append(box);
+  function item(r){
+    const row=el('article','item'),s=sectionOf(r.section);
+    const b=btn('open','',()=>showFile(r));
+    const img=el('span','fileicon');img.style.setProperty('--accent',s[3]);img.append(icon(s[2]));
+    const copy=el('div','copy');
+    const name=el('bdi','filename',r.title);
+    copy.append(name,el('span','meta',r.subject+' · '+size(r.bytes)));b.append(img,copy);
+    const saved=favorites.has(r.id);
+    const mark=btn('round mark','',()=>toggle(r));mark.append(icon(saved?'BookmarkCheck':'Bookmark'));
+    mark.setAttribute('aria-pressed',String(saved));
+    mark.setAttribute('aria-label',(saved?'Хориҷ кардан аз писандидаҳо — ':'Илова кардан ба писандидаҳо — ')+r.title);
+    row.append(b,mark);return row;
   }
-  function group(names,counts,heading){
-    if(!names.length)return;
-    if(heading)$('results').append(el('h3','sectionTitle',heading));
-    const area=el('div','subjects');
-    names.sort((a,b)=>Number(counts.has(b))-Number(counts.has(a)));
-    for(const name of names){
-      const count=counts.get(name)||0;
-      const box=btn('subcard','',()=>selectTab('all',name));
-      box.disabled=!count;
-      box.append(icon(count?'BookOpenCheck':'BookOpen'),el('span','',name),el('span','',count+' мавод'));
-      area.appendChild(box);
+  function entry(symbol,name,action,n){
+    const e=btn('choose','',action);e.append(icon(symbol),el('span','subjectname',name));
+    if(n!==undefined)e.append(el('small','',n+' мавод'));
+    e.append(icon('ChevronRight'));
+    $('results').append(e);
+    return e;
+  }
+  function message(name,text,symbol='FolderOpen'){
+    const box=el('div','notice');box.append(icon(symbol),el('h2','',name));
+    if(text)box.append(el('p','',text));$('results').append(box);
+  }
+  function subjects(){
+    const counts=new Map();
+    list().forEach(r=>counts.set(r.subject,(counts.get(r.subject)||0)+1));
+    function rows(names){
+      names.forEach(s=>entry('BookOpen',s,()=>go('subject',s),counts.get(s)||0));
     }
-    $('results').appendChild(area);
+    rows(active().subjects);
+    $('results').append(el('h3','subhead','Машғулиятҳои иловагӣ'));rows(active().extra);
+    rows([...counts.keys()].filter(s=>!active().subjects.includes(s)&&!active().extra.includes(s)));
+  }
+  function about(){
+    const panel=dialog('МАВОДҲОИ ОМӮЗГОР');
+    panel.append(el('p','desc','USMON APPS'),
+      el('p','',local?'Пешнамоиши тарҳ. Барои дидани файлҳои GitHub саҳифаи онлайни барномаро кушоед.':
+      'Ҳангоми истифодаи барнома феҳрист ҳар дақиқа навсозиҳоро месанҷад. Барои нигоҳ доштани мавод дар писандидаҳо нишони хатчӯбро пахш кунед.'),
+      btn('primary','Фаҳмо',close));
+  }
+  function settings(){
+    entry('LibraryBig','Ҳамаи маводҳо',()=>go('all'));
+    entry('Bookmark','Писандидаҳо',()=>go('saved'));
+    if(local && typeof window.setupMavod==='function')window.setupMavod({entry,dialog,btn,el,close});
+    if(!local)entry('RefreshCw','Нав кардани феҳрист',()=>sync(true)).id='sync';
+    entry('Info','Дар бораи барнома',about);
+  }
+  function filters(){
+    const panel=dialog('Филтри маводҳо');
+    function field(labelText,allText,values,selected,kind){
+      const label=el('label','',labelText);const field=el('select');
+      const options=[...new Set(values)];
+      for(const val of ['',...options]){
+        const opt=el('option','',!val?allText:kind?sectionOf(val)[1]:val);opt.value=val;
+        opt.selected=val===selected;field.append(opt);
+      }
+      label.append(field);panel.append(label);return field;
+    }
+    const a=view==='subject'?null:field('Фан','Ҳамаи фанҳо',list().map(r=>r.subject),subject);
+    const b=view==='category'?null:field('Бахш','Ҳамаи бахшҳо',list().map(r=>r.section),section,true);
+    const c=field('Формати файл','Ҳамаи форматҳо',list().map(r=>r.ext),format);
+    const pair=el('div','pair');
+    pair.append(btn('secondary','Тоза кардан',()=>{resetFilter();close();render();}),
+      btn('primary','Нишон додан',()=>{subject=a?a.value:'';section=b?b.value:'';format=c.value;limit=30;close();render();}));
+    panel.append(pair);
+  }
+  function home(){
+    for(const [key,title,sym,color] of menu){
+      const b=btn('category','',()=>go('category',key));b.dataset.section=key;
+      b.style.setProperty('--accent',color);b.append(icon(sym),el('span','',title));
+      $('categories').append(b);
+    }
+    for(let n=5;n<=11;n++){
+      const b=btn('grade',String(n),()=>{grade=n;resetFilter();render();});
+      b.setAttribute('aria-label','Синфи '+n);$('grades').append(b);
+    }
   }
   function render(){
     if(!ready)return;
-    const current=active(), rows=current.items, counts=tally();
-    const isSubjects=view==='subjects';
-    const query=norm($('query').value),terms=query.split(' ').filter(Boolean);
-    const matches=val=>{const value=norm(val);return terms.every(term=>value.includes(term));};
-    const mainCount=current.subjects.filter(s=>counts.has(s)).length;
-    const extras=[...counts.keys()].filter(s=>!current.subjects.includes(s));
-    $('gradeLabel').textContent='Синфи '+grade;
-    $('chooseGrade').hidden=data.grades.length<2;
-    $('gradeLabel').classList.toggle('multi',data.grades.length>1);
-    fillOptions($('grade'),data.grades.map(g=>[g.grade,'Синфи '+g.grade]),grade);
-    $('summary').textContent=isSubjects?'Мавод дар '+mainCount+' аз '+current.subjects.length+' фан':
-      rows.length+' мавод'+(mainCount&&!extras.length?' аз '+mainCount+' фан':'');
-    $('query').placeholder=isSubjects?'Ҷустуҷӯи фан':'Ҷустуҷӯ аз рӯйи ном ё фан';
-    $('query').setAttribute('aria-label',$('query').placeholder);
-    $('clear').hidden=!$('query').value;
-    $('heading').textContent=labels[view];
-    $('filters').hidden=isSubjects;
-    document.querySelectorAll('nav button').forEach(b=>{
-      if(b.dataset.tab===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    const isHome=view==='home',query=norm($('search').value),current=list();
+    const labels={subjects:'Фанҳои синфи '+grade,downloads:'Боргириҳо',menu:'Меню',subject:choice,
+      saved:'Писандидаҳо',news:'Огоҳиномаҳо',all:'Ҳамаи маводҳо',category:sectionOf(choice)[1],home:query?'Натиҷаҳои ҷустуҷӯ':'Ҳамаи маводҳо'};
+    const root=isHome&&!query;
+    $('bell').classList.toggle('fresh',current.some(r=>unread.has(alertKey(r))));
+    $('left').replaceChildren(icon(root?'Menu':'ArrowLeft'));
+    $('left').setAttribute('aria-label',root?'Меню':'Бозгашт');
+    $('welcome').hidden=!isHome;$('clear').hidden=!$('search').value;$('categories').hidden=!!query;
+    $('title').textContent=labels[view];$('bar').hidden=root&&!current.length;
+    $('results').replaceChildren();$('count').textContent='';$('more').hidden=true;
+    $('tags').replaceChildren();$('tags').hidden=true;$('filters').hidden=true;
+    const tab=view==='subject'?'subjects':view==='saved'||view==='all'?'menu':view==='category'?'home':view;
+    document.querySelectorAll('nav button').forEach(button=>{
+      if(button.dataset.tab===tab)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
     });
-    $('tags').replaceChildren();
-    const filters=[subject,kind,format];
-    filters.forEach((value,index)=>{
-      if(!value)return;
-      const tag=btn('chip',value,()=>{if(index===0)subject='';if(index===1)kind='';if(index===2)format='';limit=30;render();});
-      tag.setAttribute('aria-label','Бекор кардан — '+value);tag.append(icon('X'));$('tags').append(tag);
+    document.querySelectorAll('.grade').forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(i+5===grade));
+      button.disabled=false;
     });
-    const n=filters.filter(Boolean).length;
-    $('activeCount').textContent=n;$('activeCount').hidden=!n;$('tags').hidden=!n;
-    $('results').replaceChildren();$('more').hidden=true;
-    const clearAll=()=>{reset();render();};
-    if(isSubjects){
-      const core=current.subjects.filter(matches), extra=current.extra.filter(matches);
-      const misc=extras.filter(s=>!current.extra.includes(s)&&matches(s));
-      if(!core.length)$('heading').textContent='Натиҷаҳои ҷустуҷӯ';
-      group(core,counts,'');group(extra,counts,'Машғулиятҳои иловагӣ');group(misc,counts,'Дигар маводҳо');
-      if(!core.length&&!extra.length&&!misc.length)noResults('Фан ёфт нашуд','Номи фанро кӯтоҳтар нависед.',clearAll);
-      $('countText').textContent=(core.length+extra.length+misc.length)+' натиҷа';
+    if(view==='menu'){settings();return;}
+    if(view==='subjects'){subjects();return;}
+    if(view==='downloads'){message('Ҳоло боргирӣ нест','', 'Download');return;}
+    if(view==='news'){
+      const recent=current.filter(r=>unread.has(alertKey(r)));
+      if(!recent.length)message('Огоҳиномаи нав нест','','Bell');
+      else{
+        recent.forEach(r=>$('results').append(item(r)));
+        $('results').append(btn('secondary','Ҳамаро хондам',()=>{seen();render();}));
+      }
       return;
     }
-    const found=rows.filter(r=>(view!=='saved'||favorites.has(r.id))&&
-      (!subject||subject===r.subject)&&(!kind||kind===r.kind)&&(!format||format===r.ext)&&
-      (!query||matches([r.title,r.subject,r.kind,r.ext].join(' '))));
-    if(query||n)$('heading').textContent='Натиҷаҳо ('+found.length+')';
-    $('countText').textContent=found.length+' мавод';
+    if(root&&!current.length)return;
+    $('filters').hidden=current.length===0;
+    [subject,section,format].forEach((v,i)=>{
+      if(!v)return;$('tags').hidden=false;
+      const chip=btn('chip',i===1?sectionOf(v)[1]:v,()=>{if(!i)subject='';if(i===1)section='';if(i===2)format='';limit=30;render();});
+      chip.append(icon('X'));$('tags').append(chip);
+    });
+    const terms=query.split(' ').filter(Boolean);
+    const found=current.filter(r=>{
+      if(view==='subject'&&r.subject!==choice||view==='category'&&r.section!==choice||
+        view==='saved'&&!favorites.has(r.id)||subject&&subject!==r.subject||section&&section!==r.section||format&&format!==r.ext)return false;
+      if(!terms.length)return true;
+      const text=norm([r.title,r.subject,sectionOf(r.section)[1],r.kind].join(' '));
+      return terms.every(t=>text.includes(t));
+    });
+    $('count').textContent=found.length+' мавод';
     if(!found.length){
-      if(query||n)noResults('Мавод ёфт нашуд','Калимаи дигарро нависед ё филтрро тоза кунед.',clearAll);
-      else if(view==='saved')noResults('Ҳоло маводи писандида нест','Барои нигоҳ доштани мавод дар паҳлуи номаш аломати хатчӯбро пахш кунед.',()=>selectTab('all'),'Ба феҳрист');
-      else noResults('Ҳоло мавод нест','Ҳуҷҷатҳои нав баъди нашр дар ҳамин ҷо пайдо мешаванд.');
+      if(query||subject||section||format)message('Мавод ёфт нашуд','Калимаи дигарро нависед ё филтрро тоза кунед.','Search');
+      else if(view==='saved')message('Маводи писандида нест','','Bookmark');
+      else if(view==='subject')message('Барои ин фан ҳоло мавод нест','Синфи '+grade);
+      else message('Дар ин бахш ҳоло мавод нест','Синфи '+grade);
       return;
     }
-    const gallery=el('div','gallery');
-    for(const row of found.slice(0,limit))gallery.appendChild(tile(row));
-    $('results').append(gallery);$('more').hidden=found.length<=limit;
-  }
-  function sheet(title,symbol,color=''){
-    $('dialogTitle').textContent=title;
-    $('dialogIcon').replaceChildren(emblem(symbol,color));
-    $('body').replaceChildren();
-    if(!$('sheet').open)$('sheet').showModal();
-    $('sheet').scrollTop=0;
-    return $('body');
-  }
-  function close(){if($('sheet').open)$('sheet').close();$('body').replaceChildren();}
-  function details(row){
-    const body=sheet(row.title,...styleOf(row));
-    body.append(el('p','detail','Синфи '+grade+' · '+row.subject),
-      el('p','detail',row.kind+' · '+row.ext+' · '+size(row.bytes)));
-    if(row.excerpt){
-      const note=el('div','note');note.append(el('h3','','Пешнамоиш'),el('p','',row.excerpt));body.append(note);
-    }else{body.append(el('p','note','Пешнамоиши матни ин файл дастрас нест.'));}
-    const hint=el('div','footnote');
-    hint.append(icon('LockKeyhole'),el('span','','Дар ин нусха боргирӣ фаъол нест. Дар барномаи Android мавод пас аз тамошои реклама дастрас мешавад.'));
-    const on=favorites.has(row.id);
-    const favorite=btn('line',on?'Аз писандидаҳо хориҷ кардан':'Ба писандидаҳо илова кардан',()=>{close();toggle(row);});
-    favorite.prepend(icon(on?'BookmarkCheck':'Bookmark'));body.append(hint,favorite);
-  }
-  function showFilters(){
-    const body=sheet('Филтри маводҳо','SlidersHorizontal');
-    const make=(k,title,placeholder,selection)=>{
-      const label=el('label','',title),sel=el('select');
-      const entries=[...new Set(list().map(s=>s[k]))].sort((a,b)=>a.localeCompare(b,'tg'));
-      fillOptions(sel,[['',placeholder],...entries.map(v=>[v,v])],selection);
-      label.appendChild(sel);body.appendChild(label);return sel;
-    };
-    const a=make('subject','Фан','Ҳамаи фанҳо',subject);
-    const b=make('kind','Навъи мавод','Ҳамаи навъҳо',kind);
-    const c=make('ext','Формати файл','Ҳамаи форматҳо',format);
-    const pair=el('div','pair');
-    pair.append(btn('line','Тоза кардан',()=>{subject=kind=format='';limit=30;close();render();}),
-      btn('primary','Нишон додан',()=>{subject=a.value;kind=b.value;format=c.value;limit=30;close();render();}));
-    body.append(pair);
-  }
-  function about(){
-    const body=sheet('Маводҳои омӯзгор','BookOpen');
-    body.append(el('p','detail','USMON APPS'),
-      el('p','',demo?'Ин пешнамоиши санҷишӣ аз се ҳуҷҷати аввали синфи 5 сохта шудааст. Он ба GitHub пайваст нест.':
-      'Феҳрист ҳангоми кушодан ва ҳар дақиқа дар вақти истифода нав мешавад. Барои санҷиши фаврӣ тугмаи навсозиро пахш кунед.'),
-      el('p','','Дар бахши «Фанҳо» шумораи маводҳои ҳар фанро мебинед. Маводҳои писандида дар ҳамин дастгоҳ қайд мешаванд.'),
-      btn('primary','Фаҳмо',close));
+    found.slice(0,limit).forEach(r=>$('results').append(item(r)));
+    $('more').hidden=found.length<=limit;
   }
   function blocked(text='Пайвасти интернетро санҷед'){
     ready=false;close();$('main').hidden=true;
     $('connection').hidden=false;$('retry').hidden=false;
-    $('statusIcon').className='ico i-WifiOff';$('statusText').textContent=text;
-    $('results').replaceChildren();$('toast').hidden=true;
+    $('statusIcon').className='ico i-WifiOff';$('status').textContent=text;
+    $('results').replaceChildren();$('toast').hidden=true;$('bell').classList.remove('fresh');
   }
   function show(result){
-    const prev=data;
+    if(result!==data){close();onUpdate(result);}
     data=result;
-    if(!data.grades.some(g=>g.grade===grade)){grade=5;reset();}
     if(subject&&!list().some(r=>r.subject===subject))subject='';
-    if(kind&&!list().some(r=>r.kind===kind))kind='';
+    if(section&&!list().some(r=>r.section===section))section='';
     if(format&&!list().some(r=>r.ext===format))format='';
-    if(prev!==data&&$('sheet').open)close();
     $('connection').hidden=true;$('main').hidden=false;ready=true;render();
   }
   function valid(result){
-    return !!result&&result.schema===1&&Array.isArray(result.grades)&&result.grades.length>0&&result.grades.length<=7&&
+    return !!result&&result.schema===3&&Array.isArray(result.grades)&&result.grades.length===7&&
       result.grades.every((g,i)=>g.grade===5+i&&Array.isArray(g.subjects)&&Array.isArray(g.extra)&&
-      Array.isArray(g.items)&&g.items.every(item=>['id','title','kind','ext','subject','excerpt'].every(k=>
+      Array.isArray(g.items)&&g.items.every(item=>['id','title','section','kind','ext','subject','excerpt'].every(k=>
         typeof item[k]==='string')&&Number.isFinite(item.bytes)));
   }
   async function get(path,controller){
@@ -239,9 +256,9 @@
     return response;
   }
   async function sync(manual=false){
-    if(demo||loading)return;
+    if(local||loading)return;
     if(navigator.onLine===false){blocked();return;}
-    loading=true;$('sync').classList.add('busy');$('sync').disabled=true;$('retry').disabled=true;
+    loading=true;$('retry').disabled=true;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
     try{
       const info=await (await get('version.json?t='+Date.now(),controller)).json();
@@ -266,24 +283,24 @@
     }catch{
       blocked(navigator.onLine?'Феҳрист бор нашуд. Боз кӯшиш кунед.':'Пайвасти интернетро санҷед');
     }finally{
-      clearTimeout(timer);loading=false;$('sync').disabled=false;$('retry').disabled=false;$('sync').classList.remove('busy');
+      clearTimeout(timer);loading=false;$('retry').disabled=false
     }
   }
   $('close').onclick=close;
-  $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))close();});
-  document.querySelectorAll('nav button').forEach(b=>{b.onclick=()=>selectTab(b.dataset.tab);});
-  $('brand').onclick=()=>selectTab('all');
-  $('about').onclick=about;
-  $('sync').onclick=$('retry').onclick=()=>sync(true);
-  $('filters').onclick=showFilters;
-  $('grade').onchange=()=>{grade=Number($('grade').value);reset();render();};
+  $('modal').addEventListener('click',e=>{if(e.target===$('modal'))close();});
+  $('left').onclick=back;$('bell').onclick=()=>go('news');
+  $('filters').onclick=filters;$('retry').onclick=()=>sync(true);
+  $('search').oninput=()=>{resetFilter();render();};
+  $('search').onkeydown=e=>{if(e.key==='Enter')e.currentTarget.blur();};
+  $('clear').onclick=()=>{$('search').value='';resetFilter();render();$('search').focus();};
   $('more').onclick=()=>{limit+=30;render();};
-  $('query').oninput=()=>{limit=30;render();};
-  $('query').onkeydown=e=>{if(e.key==='Enter')e.currentTarget.blur();};
-  $('clear').onclick=()=>{$('query').value='';limit=30;render();$('query').focus();};
-  if(demo){
-    $('sync').hidden=true;
-    if(valid(demo))show(demo);else blocked('Нусхаи санҷишӣ хонда нашуд.');
+  document.querySelectorAll('nav button').forEach(b=>{b.onclick=()=>go(b.dataset.tab);});
+  home();
+  if(local){
+    // The standalone design preview only knows subject labels. No material data is embedded.
+    const labels=document.getElementById('subjectsOnly');
+    const fields=labels?JSON.parse(labels.textContent):{subjects:{},extra:[]};
+    show({schema:3,grades:Array.from({length:7},(_,i)=>({grade:i+5,subjects:fields.subjects[i+5]||[],extra:fields.extra,items:[]}))});
   }else{
     window.addEventListener('offline',()=>blocked());
     window.addEventListener('online',()=>sync());

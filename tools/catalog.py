@@ -45,7 +45,42 @@ def identify(folders):
 def allowed(file: Path):
     return (not file.is_symlink() and file.is_file() and not file.name.startswith((".","~$","~","$~"))
             and file.suffix[1:].lower() in FORMATS and file.stat().st_size>0)
-def discover(base: Path):
+def in_commit(base):
+    """Use only Git-tracked material paths. A plain unpacked folder starts empty."""
+    if not (base/".git").exists():
+        if os.getenv("GITHUB_ACTIONS")=="true": raise RuntimeError("Missing Git checkout")
+        return frozenset()
+    def git(*args):
+        return subprocess.check_output(["git","-C",str(base),*args])
+    head=git("rev-parse","HEAD").decode().strip()
+    if os.getenv("GITHUB_ACTIONS")=="true" and head!=(os.getenv("CATALOG_SHA") or os.getenv("GITHUB_SHA")):
+        raise RuntimeError("Unexpected checkout revision")
+    if git("status","--porcelain","--untracked-files=no"):
+        raise RuntimeError("Commit tracked changes before building")
+    return frozenset(a.decode("utf-8") for a in git("ls-tree","-rz","--name-only",head).split(b"\0") if a)
+
+def category(path):
+    # Used for navigation only. Never derive the displayed file name from these labels.
+    names=[
+        ("calendar", ("тақвим", "таквим", "calendar")),
+        ("lessons", ("нақшаи дарс","нақшаҳои дарс","накшаи дарс","конспект","нақшаи яксоат","lessons")),
+        ("class", ("соати тарбияв","соатҳои тарбияв","соати тарбия","соатхои тарбия")),
+        ("quiz", ("саволнома","тест","санҷиш","санчиш","озмоиш","quiz")),
+        ("slides", ("презентатсия","муаррифӣ","слайд","slides")),
+        ("visual", ("айёният","аёният","воситаҳои аёнӣ","visual")),
+        ("events", ("сенария","чорабин","саҳнача","events")),
+        ("docs", ("ҳуҷҷат","хуччат","коргузор","documents")),
+    ]
+    for part in [*reversed(path.parts[:-1]),path.stem]:
+        word=key(part)
+        for section,tags in names:
+            if any(tag in word for tag in tags):return section
+    suffix=path.suffix[1:].casefold()
+    if suffix in {"ppt","pptx","odp","pps","ppsx","potx"}:return "slides"
+    if suffix in {"jpg","jpeg","png","gif","bmp","webp","tif","tiff"}:return "visual"
+    return "docs"
+
+def discover(base: Path, tracked):
     for cur,dirs,names in os.walk(base, followlinks=False):
         d=Path(cur)
         dirs[:]=sorted(t for t in dirs if not t.startswith(".") and not (d/t).is_symlink()
@@ -55,6 +90,10 @@ def discover(base: Path):
         if info is None: continue
         for name in sorted(names):
             f=d/name
+            rel=f.relative_to(base).as_posix()
+            if tracked is not None and rel not in tracked: continue
+            if d == base and name.casefold() == "mavodhoi_omuzgor_5-11_github.zip": continue
+            if d==base and name.lower() in {"license.txt","readme.txt","requirements.txt","changelog.txt","robots.txt"}:continue
             if allowed(f): yield f, info
 
 def extract(f, ext):
@@ -106,26 +145,18 @@ def snippet(f,ext):
         return ""
 def encode(obj):return json.dumps(obj,ensure_ascii=False,separators=(",",":"),sort_keys=True).encode("utf-8")
 def digest(data):return hashlib.sha256(data).hexdigest()
-def approve(root,grade):
-    p=root/str(grade)/"READY"
-    return (not p.parent.is_symlink() and not p.is_symlink() and p.is_file()
-            and p.stat().st_size<=64 and p.read_bytes().strip().upper()==b"OK")
-def build(base, extracts=True):
+def build(base, extracts=True, tracked=None):
     grouped={n:[] for n in SUBJECTS}
-    for f,(grade,sub,kind) in discover(base):grouped[grade].append((f,sub,kind))
+    for f,(grade,sub,kind) in discover(base,tracked):grouped[grade].append((f,sub,kind))
     result=[];log=[]
     for grade,subjects in SUBJECTS.items():
         candidates=grouped[grade]
-        if grade!=5 and not candidates: break
         used={s for _,s,_ in candidates}
         missing=[s for s in subjects if s not in used]
-        done=approve(base,grade)
         count=len(subjects)-len(missing)
         line=f"Синфи {grade} — {len(candidates)} мавод. Дар {count} аз {len(subjects)} фан мавод ҳаст."
-        if missing:line+="\n\nБе мавод — "+", ".join(missing)+"."
+        if missing and count:line+="\n\nБе мавод — "+", ".join(missing)+"."
         if GENERAL in used:line+="\n\nБе фан — "+str(sum(s==GENERAL for _,s,_ in candidates))+" мавод."
-        if done and missing:line+="\n\nТасдиқ гузошта шуд, вале на ҳамаи фанҳо мавод доранд."
-        if not done and not missing and grade<11:line+=f"\n\nПас аз санҷиши дастӣ барои тасдиқ дар {grade}/READY калимаи OK нависед."
         log.append(line)
         documents=[]
         for f,subject,kind in candidates:
@@ -135,26 +166,23 @@ def build(base, extracts=True):
             with f.open("rb") as stream:
                 hashobj=hashlib.sha256()
                 for block in iter(lambda:stream.read(512*1024),b""):hashobj.update(block)
-            docs={"id":identity,"title":clean(f.stem.replace("_"," ")) or f.name,"subject":subject,
+            docs={"id":identity,"title":f.name,"section":category(f.relative_to(base)),"subject":subject,
                   "kind":kind,"ext":ext.upper(),"bytes":f.stat().st_size,
                   "rev":hashobj.hexdigest()[:24],"excerpt":snippet(f,ext) if extracts else ""}
             documents.append(docs)
         order={"Нақшаҳои дарсӣ":0,"Варақаҳои корӣ":1,"Санҷишҳо":2}
         documents.sort(key=lambda m:(order.get(m['kind'],3),m['title'].casefold(),m['id']))
         result.append({"grade":grade,"subjects":subjects,"extra":EXTRA,"items":documents})
-        if missing or not done: break
-    hidden=sum(len(docs) for n,docs in grouped.items() if n>result[-1]["grade"])
-    if hidden:log.append(f"{hidden} маводи синфҳои баъдӣ то тасдиқи синфи қаблӣ намоиш дода намешавад.")
-    return {"schema":1,"grades":result},"\n\n".join(log)
+    return {"schema":3,"grades":result},"\n\n".join(log)
 
 def main():
-    catalog,log=build(ROOT,os.getenv("SHOW_EXCERPTS","1")!="0")
+    catalog,log=build(ROOT,os.getenv("SHOW_EXCERPTS","1")!="0",in_commit(ROOT))
     dest=ROOT/"_site"
     if dest.is_symlink(): raise RuntimeError("Invalid build path")
     if dest.exists(): shutil.rmtree(dest)
     dest.mkdir()
     # Only explicitly approved web assets enter the public artifact.
-    for name in ("index.html","style.css","app.js","media/books.webp","media/400.woff","media/700.woff",
+    for name in ("index.html","style.css","app.js","media/400.woff","media/700.woff",
                  "media/icons.png","media/FONT-LICENSE.txt","media/ICON-LICENSE.txt"):
         target=dest/name;target.parent.mkdir(exist_ok=True)
         src=ROOT/"app"/name
