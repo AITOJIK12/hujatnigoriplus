@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f6">
+<meta name="robots" content="noindex,nofollow">
+<title>МАВОДҲОИ ОМӮЗГОР · USMON APPS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header><div class="wrap top">
+    <button id="brand" aria-label="Маводҳои омӯзгор, саҳифаи асосӣ"><span class="logo"><i class="ico i-BookOpen"></i></span>Маводҳои омӯзгор</button>
+    <nav aria-label="Бахшҳо">
+      <button data-tab="all"><i class="ico i-LibraryBig"></i>Феҳрист</button>
+      <button data-tab="subjects"><i class="ico i-LayoutGrid"></i>Фанҳо</button>
+      <button data-tab="saved"><i class="ico i-Bookmark"></i>Писандидаҳо</button>
+    </nav>
+    <div class="actions">
+      <button class="circle" id="sync" title="Нав кардани феҳрист" aria-label="Нав кардани феҳрист"><i class="ico i-RefreshCw"></i></button>
+      <button class="circle" id="about" title="Дар бораи барнома" aria-label="Дар бораи барнома"><i class="ico i-Info"></i></button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div id="connection" class="message" role="status">
+      <i id="statusIcon" class="ico i-LoaderCircle spin"></i>
+      <h2 id="statusText">Феҳрист бор мешавад…</h2>
+      <button id="retry" class="primary" hidden>Аз нав кӯшиш кунед</button>
+    </div>
+    <div id="main" hidden>
+      <section class="hero" aria-label="Синф ва ҷустуҷӯ">
+        <div class="arc"></div>
+        <img alt="" class="books" src="media/books.webp" width="672" height="448">
+        <div class="gradeRow">
+          <h1 id="gradeLabel">Синфи 5</h1>
+          <label id="chooseGrade" hidden><i class="ico i-ChevronDown"></i>
+            <select aria-label="Интихоби синф" id="grade"></select>
+          </label>
+        </div>
+        <div id="summary"></div>
+        <label class="search">
+          <i class="ico i-Search"></i>
+          <input id="query" type="search" enterkeyhint="search" placeholder="Ҷустуҷӯ аз рӯйи ном ё фан" aria-label="Ҷустуҷӯ аз рӯйи ном ё фан" autocomplete="off" maxlength="140">
+          <button id="clear" type="button" aria-label="Тоза кардани ҷустуҷӯ" hidden><i class="ico i-X"></i></button>
+        </label>
+      </section>
+      <div class="bar">
+        <h2 id="heading"></h2>
+        <button id="filters" class="line"><i class="ico i-SlidersHorizontal"></i>Филтр<span id="activeCount" hidden></span></button>
+      </div>
+      <div id="tags" hidden></div>
+      <div id="countText" class="sr" aria-live="polite"></div>
+      <div id="results"></div>
+      <button id="more" class="line" hidden>Боз нишон диҳед<i class="ico i-ChevronDown"></i></button>
+    </div>
+    <noscript>Барои кушодани феҳрист JavaScript-ро фаъол кунед.</noscript>
+  </main>
+</div>
+<dialog id="sheet" aria-labelledby="dialogTitle"><div class="inside">
+  <div class="sheetTop"><span id="dialogIcon"></span><button class="circle" id="close" aria-label="Пӯшидан"><i class="ico i-X"></i></button></div>
+  <h2 id="dialogTitle"></h2>
+  <div id="body"></div>
+</div></dialog>
+<div role="status" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
