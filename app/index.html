@@ -1,72 +1,730 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tg">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<meta name="robots" content="noindex,nofollow">
-<title>МАВОДҲОИ ОМӮЗГОР · USMON APPS</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<title>Маводҳои омӯзгор</title>
+<style>
+:root{
+  --brand:#0d7a6f;--brand-2:#0a5f57;--brand-3:#10958a;
+  --ink:#0f1e22;--ink-2:#44555c;--ink-3:#8a9aa2;
+  --bg:#f2f5f6;--card:#ffffff;--line:#e8edee;
+  --gold:#f0a315;--gold-2:#d98704;
+  --red:#dc2626;
+  --tab:62px;--ad:58px;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  --sh:0 1px 2px rgba(15,30,34,.04),0 4px 14px rgba(15,30,34,.06);
+  --sh-lg:0 2px 6px rgba(15,30,34,.05),0 12px 28px rgba(15,30,34,.10);
+  --r:18px;
+}
+body.native{--ad:0px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;
+  color:var(--ink);background:var(--bg);min-height:100vh;
+  padding-bottom:calc(var(--tab) + var(--ad) + var(--sb) + 14px);
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;
+  display:inline-flex;align-items:center;text-align:left}
+button:active{transform:scale(.985)}
+input{font:inherit}
+::-webkit-scrollbar{display:none}
+
+/* ─── HEADER ─── */
+.hd{position:sticky;top:0;z-index:40;padding-top:var(--st);
+  background:linear-gradient(160deg,var(--brand-3),var(--brand) 55%,var(--brand-2));
+  border-radius:0 0 26px 26px;box-shadow:0 6px 22px rgba(10,95,87,.22)}
+.hd-top{display:flex;align-items:center;gap:12px;padding:14px 18px 12px}
+.hd-id{flex:1;min-width:0}
+.hd-id b{display:block;color:#fff;font-size:17px;font-weight:700;letter-spacing:-.015em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-id i{display:block;font-style:normal;color:rgba(255,255,255,.62);font-size:11.5px;margin-top:2px}
+.chip{display:flex;align-items:center;gap:7px;flex-shrink:0;
+  background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.14);
+  border-radius:22px;padding:7px 14px 7px 8px;color:#fff;font-weight:700;font-size:14px}
+.chip s{width:21px;height:21px;border-radius:50%;text-decoration:none;
+  background:linear-gradient(140deg,#ffd45e,var(--gold));color:#5a4000;
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sb{display:flex;align-items:center;gap:9px;margin:0 18px 16px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.13);
+  border-radius:14px;padding:0 13px}
+.sb svg{width:17px;height:17px;color:rgba(255,255,255,.6);flex-shrink:0}
+.sb input{flex:1;border:0;background:none;color:#fff;padding:11px 0;outline:none;
+  -webkit-user-select:text;user-select:text;font-size:14.5px}
+.sb input::placeholder{color:rgba(255,255,255,.52)}
+
+/* ─── GRADE CHIPS ─── */
+.gr{display:flex;gap:8px;padding:16px 18px 6px;overflow-x:auto}
+.gr button{min-width:50px;height:50px;border-radius:15px;justify-content:center;
+  font-weight:700;font-size:16px;background:var(--card);color:var(--ink-2);
+  box-shadow:var(--sh);flex-shrink:0;transition:.18s}
+.gr button[aria-pressed="true"]{background:linear-gradient(145deg,var(--brand-3),var(--brand));
+  color:#fff;box-shadow:0 4px 14px rgba(13,122,111,.34)}
+
+/* ─── SECTION TILES ─── */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:12px 18px 6px}
+.tile{flex-direction:column;align-items:flex-start;gap:0;padding:15px 14px;
+  border-radius:var(--r);background:var(--card);box-shadow:var(--sh);position:relative;overflow:hidden}
+.tile .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:19px;margin-bottom:11px}
+.tile b{display:block;font-size:13px;font-weight:650;line-height:1.3;letter-spacing:-.01em}
+.tile i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:3px;font-weight:600}
+.tile .tt{display:block;min-width:0;width:100%}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:13px;padding:15px}
+.tile.wide .ic{margin-bottom:0;width:46px;height:46px;font-size:21px;flex-shrink:0}
+.tile.wide b{font-size:13.5px}
+
+/* ─── COIN CARD ─── */
+.wallet{margin:14px 18px 6px;padding:18px;border-radius:20px;color:#fff;position:relative;
+  overflow:hidden;background:linear-gradient(135deg,#f5b027,var(--gold-2) 70%,#b8710a)}
+.wallet::after{content:"";position:absolute;right:-28px;top:-34px;width:130px;height:130px;
+  border-radius:50%;background:rgba(255,255,255,.12)}
+.wallet .bal{display:flex;align-items:baseline;gap:7px;position:relative}
+.wallet .bal b{font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1}
+.wallet .bal span{font-size:13px;font-weight:700;opacity:.82}
+.wallet p{font-size:12.5px;opacity:.9;margin:7px 0 14px;line-height:1.45;position:relative}
+.wallet .spd{position:relative;display:inline-block;margin-top:9px;padding:5px 11px;
+  background:rgba(255,255,255,.22);border-radius:20px;font-size:12px;font-weight:600}
+.wallet .spd b{font-weight:800}
+.wallet button{background:#fff;color:#a8680a;padding:11px 20px;border-radius:12px;
+  font-weight:700;font-size:13.5px;justify-content:center;width:100%;position:relative}
+.wallet button:disabled{opacity:.62}
+
+/* ─── HEADINGS ─── */
+.hh{display:flex;align-items:center;gap:10px;padding:20px 18px 10px}
+.hh h2{flex:1;min-width:0;font-size:16px;font-weight:700;letter-spacing:-.015em}
+.hh .more{font-size:12.5px;color:var(--brand);font-weight:650;flex-shrink:0}
+.bk{width:36px;height:36px;border-radius:12px;background:var(--card);box-shadow:var(--sh);
+  justify-content:center;font-size:19px;color:var(--ink-2);flex-shrink:0}
+.sub{padding:0 18px 4px;font-size:12.5px;color:var(--ink-3);font-weight:550}
+
+/* ─── LIST CARDS ─── */
+.lst{padding:0 18px;display:flex;flex-direction:column;gap:9px}
+.it{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;
+  background:var(--card);box-shadow:var(--sh);width:100%}
+.it .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;letter-spacing:-.02em}
+.it .tx{display:block;flex:1;min-width:0}
+.it .tx b{display:block;font-size:13.5px;font-weight:620;line-height:1.35;letter-spacing:-.005em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it .tx i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:3px;font-weight:550}
+.it .go{width:38px;height:38px;border-radius:12px;justify-content:center;flex-shrink:0;
+  background:linear-gradient(145deg,var(--brand-3),var(--brand));color:#fff;font-size:15px}
+.it .go.open{background:#e7f4f2;color:var(--brand)}
+.it .fav{width:34px;height:34px;justify-content:center;flex-shrink:0;font-size:17px;color:#cfd8dc}
+.it .fav.on{color:var(--gold)}
+.it .ar{color:#c6d0d4;font-size:18px;flex-shrink:0}
+
+/* ─── TAGS ─── */
+.tags{display:flex;gap:8px;padding:4px 18px 12px;overflow-x:auto}
+.tags button{padding:8px 14px;border-radius:20px;font-size:12.5px;font-weight:650;
+  white-space:nowrap;background:var(--card);color:var(--ink-2);box-shadow:var(--sh);flex-shrink:0}
+.tags button.on{background:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(13,122,111,.3)}
+
+/* ─── NAV ─── */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;
+  background:rgba(255,255,255,.93);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding-bottom:var(--sb)}
+.nav button{flex:1;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;
+  font-size:10px;font-weight:650;color:var(--ink-3);transition:color .16s}
+.nav button u{text-decoration:none;width:34px;height:26px;border-radius:9px;display:flex;
+  align-items:center;justify-content:center;font-size:17px;transition:.16s}
+.nav button.on{color:var(--brand)}
+.nav button.on u{background:#e4f3f1}
+.adbar{position:fixed;bottom:var(--tab);left:0;right:0;z-index:25;height:var(--ad);
+  background:#eceff0;border-top:1px solid var(--line);display:flex;align-items:center;
+  justify-content:center;font-size:11px;color:var(--ink-3);letter-spacing:.4px}
+
+/* ─── MODAL ─── */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(8,20,22,.52);
+  display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.sheet{background:#fff;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + var(--sb));
+  width:100%;max-width:460px;animation:up .26s cubic-bezier(.3,.9,.4,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .grip{width:38px;height:4px;border-radius:3px;background:#dde4e6;margin:0 auto 16px}
+.sheet .fi{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sheet .fi .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.sheet .fi b{display:block;font-size:14.5px;font-weight:650;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sheet .fi i{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-top:3px}
+.sheet h3{font-size:17px;font-weight:700;margin-bottom:5px;letter-spacing:-.015em}
+.sheet .hint{font-size:12.5px;color:var(--ink-2);line-height:1.5;margin-bottom:17px}
+.ba{width:100%;justify-content:center;padding:14px;border-radius:14px;font-weight:700;
+  font-size:14.5px;color:#fff;background:linear-gradient(135deg,#f5b027,var(--gold-2));
+  box-shadow:0 4px 14px rgba(217,135,4,.3);margin-bottom:9px}
+.bb{width:100%;justify-content:center;padding:14px;border-radius:14px;font-weight:700;
+  font-size:14.5px;color:#fff;background:linear-gradient(145deg,var(--brand-3),var(--brand));margin-bottom:9px}
+.bb:disabled{opacity:.42;box-shadow:none}
+.bc{width:100%;justify-content:center;padding:12px;font-size:13.5px;color:var(--ink-3);font-weight:600}
+
+/* ─── MISC ─── */
+.empty{text-align:center;padding:52px 28px;color:var(--ink-3)}
+.empty u{text-decoration:none;font-size:40px;display:block;margin-bottom:12px;opacity:.5}
+.empty b{display:block;font-size:15.5px;color:var(--ink);margin-bottom:6px;font-weight:650}
+.empty p{font-size:13.5px;line-height:1.55}
+.empty button{margin-top:18px;background:var(--brand);color:#fff;padding:11px 24px;
+  border-radius:13px;font-weight:650;font-size:13.5px;justify-content:center}
+.sk{padding:0 18px;display:flex;flex-direction:column;gap:9px}
+.sk div{height:68px;border-radius:16px;background:linear-gradient(100deg,#eceff0 30%,#f6f8f8 50%,#eceff0 70%);
+  background-size:220% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-180% 0}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--tab) + var(--ad) + var(--sb) + 18px);
+  background:#14262a;color:#fff;padding:11px 19px;border-radius:13px;font-size:13px;
+  font-weight:600;z-index:70;opacity:0;transition:.26s;pointer-events:none;max-width:84%;
+  text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.26)}
+.toast.on{opacity:.97}
+.badge{position:fixed;z-index:45;top:calc(var(--st) + 6px);right:0;background:var(--red);
+  color:#fff;padding:3px 9px;font-size:9.5px;font-weight:700;border-radius:6px 0 0 6px;letter-spacing:.6px}
+.boot{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;color:#fff;transition:opacity .45s;
+  background:linear-gradient(160deg,var(--brand-3),var(--brand) 50%,var(--brand-2))}
+.boot.out{opacity:0;pointer-events:none}
+.boot b{font-size:21px;font-weight:700;margin-top:14px;letter-spacing:-.02em}
+.boot i{font-style:normal;font-size:12.5px;opacity:.6}
+.boot .ring{width:34px;height:34px;border:3px solid rgba(255,255,255,.22);
+  border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.boot .msg{margin-top:28px;font-size:12px;opacity:.72;min-height:17px}
+.dt{padding:22px 18px 8px;text-align:center}
+.dt .ic{width:70px;height:70px;border-radius:21px;margin:0 auto 14px;display:flex;
+  align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.dt h3{font-size:16.5px;font-weight:700;line-height:1.4;margin-bottom:8px;letter-spacing:-.015em}
+.dt p{font-size:12.5px;color:var(--ink-3);line-height:1.6}
+.card{margin:12px 18px;padding:16px;background:var(--card);border-radius:var(--r);
+  box-shadow:var(--sh);font-size:13px;line-height:1.65}
+.card h4{font-size:13.5px;font-weight:700;margin-bottom:9px}
+.card p{color:var(--ink-2);margin-bottom:6px}
+.card .ex{color:var(--ink-2);-webkit-user-select:text;user-select:text}
+.rows{padding:0 18px;display:flex;flex-direction:column;gap:9px}
+.pad{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+</style>
 </head>
 <body>
-<header>
-  <div class="wrap toolbar">
-    <button id="left" class="round" aria-label="Меню"><i class="ico i-Menu"></i></button>
-    <div class="brand"><strong>МАВОДҲОИ ОМӮЗГОР</strong><span>USMON APPS</span></div>
-    <button id="bell" class="round" aria-label="Огоҳиномаҳо"><i class="ico i-Bell"></i></button>
+
+<div class="boot" id="boot">
+  <div class="ring"></div>
+  <b>Маводҳои омӯзгор</b>
+  <i>Синфҳои 5–11</i>
+  <div class="msg" id="bootMsg">Бор карда истодааст…</div>
+</div>
+
+<header class="hd">
+  <div class="hd-top">
+    <div class="hd-id"><b>Маводҳои омӯзгор</b><i id="hdSub">Синфҳои 5–11</i></div>
+    <button class="chip" id="chip"><s>S</s><span id="bal">0</span></button>
+  </div>
+  <div class="sb">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input type="search" id="q" placeholder="Ҷустуҷӯи мавод…" autocomplete="off" enterkeyhint="search">
   </div>
 </header>
-<main class="wrap">
-  <section id="connection" class="notice" role="status">
-    <i id="statusIcon" class="ico i-LoaderCircle spin"></i>
-    <h2 id="status">Феҳрист бор мешавад…</h2>
-    <button id="retry" class="primary" hidden>Аз нав кӯшиш кунед</button>
-  </section>
-  <div id="main" hidden>
-    <div id="welcome">
-      <section id="intro">
-        <h1>Хуш омадед, омӯзгор!</h1>
-        <p>Маводҳои зарурӣ барои дарсҳои шумо</p>
-        <div class="query">
-          <i class="ico i-Search"></i>
-          <input id="search" type="search" autocomplete="off" enterkeyhint="search" aria-label="Ҷустуҷӯи мавод" placeholder="Ҷустуҷӯи мавод..." maxlength="160">
-          <button id="clear" aria-label="Тоза кардани ҷустуҷӯ" hidden><i class="ico i-X"></i></button>
-        </div>
-      </section>
-      <section id="classPicker">
-        <h2>Интихоби синф</h2>
-        <div id="grades" role="group" aria-label="Интихоби синф"></div>
-      </section>
-      <section id="categories" aria-label="Бахшҳои таълимӣ"></section>
-    </div>
-    <div class="heading" id="bar" hidden>
-      <h2 id="title"></h2>
-      <button id="filters" class="filter" hidden><i class="ico i-ListFilter"></i>Филтр</button>
-    </div>
-    <div id="tags" hidden></div>
-    <div id="results"></div>
-    <span id="count" role="status" class="visually"></span>
-    <button id="more" class="secondary" hidden>Боз нишон диҳед<i class="ico i-ChevronDown"></i></button>
-  </div>
-  <noscript>Барои истифодаи барнома JavaScript-ро фаъол кунед.</noscript>
-</main>
-<footer>
-  <div id="banner" hidden></div>
-  <nav class="wrap" aria-label="Роҳнамо">
-    <button data-tab="home" aria-current="page"><i class="ico i-House"></i>Асосӣ</button>
-    <button data-tab="subjects"><i class="ico i-BookOpen"></i>Фанҳо</button>
-    <button data-tab="downloads"><i class="ico i-Download"></i>Боргириҳо</button>
-    <button data-tab="menu"><i class="ico i-Menu"></i>Меню</button>
-  </nav>
-</footer>
-<dialog id="modal" aria-labelledby="modalTitle">
-  <div class="sheet">
-    <div class="row"><h2 id="modalTitle"></h2><button id="close" class="round" aria-label="Пӯшидан"><i class="ico i-X"></i></button></div>
-    <div id="details"></div>
-  </div>
-</dialog>
-<div id="toast" role="status" hidden></div>
-<script src="app.js"></script>
+
+<main id="main"></main>
+
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov" hidden></div>
+<div class="adbar" id="adbar">Ҷойи реклама</div>
+
+<nav class="nav" id="nav">
+  <button data-v="home"><u>⌂</u><span>Асосӣ</span></button>
+  <button data-v="subjects"><u>▦</u><span>Фанҳо</span></button>
+  <button data-v="saved"><u>★</u><span>Захира</span></button>
+  <button data-v="menu"><u>☰</u><span>Меню</span></button>
+</nav>
+
+<script src="build-info.js"></script>
+<script src="ads-config.js"></script>
+<script>
+'use strict';
+(function(){
+
+/* ══════ CONFIG ══════ */
+var PAGES = 'https://aitojik12.github.io/hujatnigoriplus/';
+var RAW   = 'https://raw.githubusercontent.com/AITOJIK12/hujatnigoriplus/main/';
+var COST = 25;            // S COIN барои кушодани як мавод
+var RATE_STEP = 0.2;      // ҳар реклама суръатро ин қадар зиёд мекунад (дар як рӯз)
+var DAY = 86400000;       // миллисония дар як рӯз
+var POLL = 60000;         // фосилаи санҷиши навсозӣ
+var BUILD = window.APP_BUILD || {};
+var VER  = BUILD.name || '0.0.0';      // versionName аз build
+var VCODE= BUILD.code || 0;            // versionCode аз build
+
+var K={c:'mo.coins',f:'mo.favs',u:'mo.unlocked',r:'mo.rate',t:'mo.tick'};
+
+var CFG = window.ADS_CONFIG || {mode:'DEMO',units:{}};
+var MODE = CFG.mode || 'DEMO', UNITS = CFG.units || {};
+
+var SEC=[
+ {id:'calendar',n:'Нақшаҳои тақвими + Конспектҳои солона',e:'📅',c:'#2563eb'},
+ {id:'class',   n:'Соатҳои тарбиявӣ',e:'🎓',c:'#9333ea'},
+ {id:'quiz',    n:'Саволномаҳо',     e:'✅',c:'#ea580c'},
+ {id:'slides',  n:'Презентатсияҳо',  e:'📊',c:'#0891b2'},
+ {id:'visual',  n:'Айёниятҳо',       e:'🖼',c:'#db2777'},
+ {id:'docs',    n:'Ҳуҷҷатҳо',       e:'📄',c:'#4f46e5'},
+ {id:'events',  n:'Сенарияҳо',       e:'🎭',c:'#0d9488'}
+];
+function sec(id){for(var i=0;i<SEC.length;i++)if(SEC[i].id===id)return SEC[i];return SEC[5];}
+// Ҷузвдонҳои болоии репозиторий → бахши барнома
+var ROOTFIX={'Маводҳои роҳбари синф':'class'};
+// «Нақшаҳои дарсӣ» ҷузъи «Нақшаҳои тақвими + Конспектҳои солона» аст
+function secOf(f){
+  if(f.section==='lessons')return 'calendar';
+  if(f.section==='docs'&&ROOTFIX[f.root])return ROOTFIX[f.root];
+  return f.section;
+}
+var EXTC={DOCX:'#2563eb',DOC:'#2563eb',PDF:'#dc2626',PPTX:'#ea580c',PPT:'#ea580c',
+  XLSX:'#16a34a',XLS:'#16a34a',JPG:'#db2777',PNG:'#db2777',ZIP:'#8a9aa2',MP4:'#9333ea'};
+function extc(e){return EXTC[String(e||'').toUpperCase()]||'#64748b';}
+
+/* ══════ PLATFORM ══════ */
+var Cap=window.Capacitor||null;
+var native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+var P=(Cap&&Cap.Plugins)||{};
+var Y=P.YandexAds||null, Br=P.Browser||null, Ap=P.App||null;
+if(native) document.body.classList.add('native');
+
+/* ══════ HELPERS ══════ */
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function arr(k){try{var v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}}
+function num(k){var v=parseFloat(localStorage.getItem(k));return isFinite(v)?v:0;}
+function size(n){n=+n||0;return n<1024?n+' Б':n<1048576?Math.round(n/1024)+' КБ':(n/1048576).toFixed(1)+' МБ';}
+function fmtc(n){n=Math.max(0,n);return (Math.round(n*100)/100).toFixed(2);}
+function fmtr(n){return (Math.round(n*10)/10).toString().replace(/\.0$/,'');}
+function nz(s){return String(s||'').toLowerCase().replace(/[қғҷҳӯӣё]/g,function(c){
+  return {'қ':'к','ғ':'г','ҷ':'ч','ҳ':'х','ӯ':'у','ӣ':'и','ё':'е'}[c]||c;})
+  .replace(/[\s_\-–—]+/g,' ').trim();}
+
+/* ══════ STATE ══════ */
+var cat=null,ver='',view='home',grade=5,curSub='',curSec='',filt='',det=null,pend=null;
+var stack=[],sheet=false,timer=null;
+var coins=num(K.c), rate=num(K.r), favs=new Set(arr(K.f)), unl=new Set(arr(K.u));
+
+function sc(){try{localStorage.setItem(K.c,String(coins));}catch(e){} var b=$('bal'); if(b)b.textContent=fmtc(coins);}
+function sr(){try{localStorage.setItem(K.r,String(rate));}catch(e){}}
+// Тангаҳо вобаста ба суръат бо гузашти вақт ҷамъ мешаванд
+function accrue(){
+  var now=Date.now(), last=parseFloat(localStorage.getItem(K.t));
+  if(!isFinite(last)||last>now) last=now;          // соати дастгоҳ тағйир ёфтааст
+  if(rate>0 && now>last) coins += rate*(now-last)/DAY;
+  try{localStorage.setItem(K.t,String(now));}catch(e){}
+  sc();
+}
+function sf(){try{localStorage.setItem(K.f,JSON.stringify([].slice.call(favs)));}catch(e){}}
+function su(){try{localStorage.setItem(K.u,JSON.stringify([].slice.call(unl)));}catch(e){}}
+var tt;
+function toast(m){var t=$('toast');if(!t)return;t.textContent=m;t.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},2700);}
+function gd(){if(!cat||!cat.grades)return null;
+  for(var i=0;i<cat.grades.length;i++)if(cat.grades[i].grade===grade)return cat.grades[i];return null;}
+function items(){var g=gd();return (g&&g.items)||[];}
+function find(id){if(!cat||!cat.grades)return null;
+  for(var i=0;i<cat.grades.length;i++){var it=cat.grades[i].items||[];
+    for(var j=0;j<it.length;j++)if(it[j].id===id)return it[j];}return null;}
+
+/* ══════ ADS ══════ */
+var Ads={
+ on:false,ready:false,busy:false,_got:false,_cb:null,
+ init:function(){
+   if(!native||!Y)return Promise.resolve();
+   var s=this;
+   return Y.setUserConsent({value:true}).catch(function(){})
+     .then(function(){return Y.initialize();})
+     .then(function(){s.on=true;s.listen();s.banner();s.pre();})
+     .catch(function(){s.on=false;});
+ },
+ listen:function(){var s=this;try{
+   Y.addListener('rewardedVideoAdRewarded',function(){s._got=true;});
+   Y.addListener('rewardedVideoAdDismissed',function(){s.done();});
+   Y.addListener('rewardedVideoAdFailedToShow',function(){s._got=false;s.done();});
+   Y.addListener('rewardedVideoAdLoaded',function(){s.ready=true;});
+   Y.addListener('rewardedVideoAdFailedToLoad',function(){s.ready=false;});
+ }catch(e){}},
+ done:function(){var ok=this._got,cb=this._cb;
+   this._got=false;this._cb=null;this.busy=false;this.ready=false;this.pre();if(cb)cb(ok);},
+ banner:function(){if(!this.on||!UNITS.banner)return;
+   Y.loadBanner({adUnitId:UNITS.banner,position:'bottom',overlap:false})
+    .then(function(){return Y.showBanner();}).catch(function(){});},
+ inter:function(){if(!this.on||!UNITS.interstitial)return Promise.resolve();
+   return Y.loadInterstitial({adUnitId:UNITS.interstitial})
+    .then(function(){return Y.showInterstitial();}).catch(function(){});},
+ pre:function(){if(!this.on||!UNITS.rewarded)return;var s=this;
+   Y.loadRewardedVideo({adUnitId:UNITS.rewarded})
+    .then(function(){s.ready=true;}).catch(function(){s.ready=false;});},
+ show:function(cb){
+   var s=this;
+   if(!native||!this.on){toast('Реклама танҳо дар барномаи Android');setTimeout(function(){cb(MODE==='DEMO');},450);return;}
+   if(this.busy){toast('Интизор шавед…');return;}
+   this.busy=true;this._got=false;this._cb=cb;
+   toast('Реклама бор шуда истодааст…');
+   var go=function(){Y.showRewardedVideo().catch(function(){s._got=false;s.done();});};
+   if(this.ready)go();
+   else Y.loadRewardedVideo({adUnitId:UNITS.rewarded}).then(go).catch(function(){
+     s.busy=false;s._cb=null;toast('Реклама дастрас нест');});
+ }
+};
+
+/* ══════ FILES ══════ */
+function url(f){
+  if(!f.path)return null;
+  return RAW + String(f.path).split('/').map(encodeURIComponent).join('/');
+}
+function open(f){
+  var u=url(f);
+  if(!u){toast('Ин мавод ҳоло дастрас нест');return;}
+  if(native&&Br) Br.open({url:u}).catch(function(){window.open(u,'_blank');});
+  else{var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';
+    a.download=f.title||'';document.body.appendChild(a);a.click();document.body.removeChild(a);}
+  toast('Кушода шуд');
+}
+function give(f){unl.add(f.id);su();open(f);draw();}
+
+function ask(f){
+  pend=f;sheet=true;
+  var c=extc(f.ext);
+  $('ov').hidden=false;
+  $('ov').innerHTML='<div class="sheet"><div class="grip"></div>'+
+    '<div class="fi"><div class="ic" style="background:'+c+'18;color:'+c+'">'+esc(f.ext||'?')+'</div>'+
+    '<div><b>'+esc(f.title)+'</b><i>'+esc(f.subject||'')+' · '+size(f.bytes)+'</i></div></div>'+
+    '<h3>Кушодани мавод</h3>'+
+    '<div class="hint">Як рекламаи кӯтоҳро тамошо кунед — ройгон, ё '+COST+' S COIN сарф кунед. '+
+      'Мавод баъди кушодан ҳамеша дастрас мемонад.</div>'+
+    '<button class="ba" id="sAd">Тамошои реклама — ройгон</button>'+
+    '<button class="bb" id="sCoin"'+(coins<COST?' disabled':'')+'>'+COST+' S COIN · дар ҳисоб '+fmtc(coins)+'</button>'+
+    '<button class="bc" id="sX">Бекор</button></div>';
+  $('sAd').onclick=function(){close_();Ads.show(function(ok){
+    if(ok){boost();give(f);}else toast('Реклама то охир тамошо нашуд');});};
+  $('sCoin').onclick=function(){if(coins<COST){toast('S COIN намерасад');return;}
+    coins-=COST;sc();close_();give(f);toast(COST+' S COIN сарф шуд');};
+  $('sX').onclick=close_;
+}
+function close_(){sheet=false;$('ov').hidden=true;$('ov').innerHTML='';pend=null;}
+
+function boost(){accrue();rate+=RATE_STEP;sr();sc();}
+function earn(){
+  Ads.show(function(ok){
+    if(ok){boost();draw();toast('Суръат: '+fmtr(rate)+' S COIN дар як рӯз');}
+    else toast('Реклама то охир тамошо нашуд');
+  });
+}
+
+/* ══════ DATA ══════ */
+function load(first){
+  if(window.__MOCK__){cat=window.__MOCK__;draw();return Promise.resolve();}
+  return fetch(PAGES+'version.json?t='+Date.now(),{cache:'no-store'})
+   .then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(v){
+     var nv=(v&&v.v)||'';
+     if(!first && nv && nv===ver) return null;        // тағйирот нест
+     return fetch(PAGES+'catalog.json?v='+encodeURIComponent(nv||Date.now()),{cache:'no-store'})
+       .then(function(r){if(!r.ok)throw 0;return r.json();})
+       .then(function(c){
+         if(!c||!c.grades)throw 0;
+         var had=!!cat; ver=nv; cat=c;
+         if(!gd()&&c.grades.length)grade=c.grades[0].grade;
+         draw();
+         if(had)toast('Маводҳои нав илова шуданд');
+         return true;
+       });
+   });
+}
+function fail(){
+  $('main').innerHTML='<div class="empty"><u>📡</u><b>Маводҳо бор нашуданд</b>'+
+   '<p>Пайвасти интернетро санҷед ва дубора кӯшиш кунед.</p>'+
+   '<button id="rt">Аз нав кӯшиш</button></div>';
+  var b=$('rt');if(b)b.onclick=function(){
+    $('main').innerHTML='<div class="sk"><div></div><div></div><div></div></div>';
+    load(true).catch(fail);};
+}
+function startPoll(){
+  if(timer)clearInterval(timer);
+  timer=setInterval(function(){
+    if(document.hidden)return;
+    accrue();
+    if(view==='home'||view==='menu')draw();
+    load(false).catch(function(){});
+  },POLL);
+}
+
+/* ══════ NAV ══════ */
+function go(v,a,quiet){
+  if(!quiet&&v!==view)stack.push({v:view,s:curSub,c:curSec,f:filt,d:det});
+  view=v;
+  if(v==='subject'){curSub=a||'';filt='';}
+  if(v==='section'){curSec=a||'';}
+  if(v==='detail'){det=a||null;}
+  var q=$('q');if(v!=='search'&&q&&q.value)q.value='';
+  tabs();draw();window.scrollTo(0,0);
+}
+function back(){
+  if(sheet){close_();return true;}
+  var p=stack.pop();
+  if(p){view=p.v;curSub=p.s;curSec=p.c;filt=p.f;det=p.d;tabs();draw();window.scrollTo(0,0);return true;}
+  if(view!=='home'){view='home';tabs();draw();return true;}
+  return false;
+}
+function tabs(){
+  var m={home:'home',subjects:'subjects',subject:'subjects',saved:'saved',
+    menu:'menu',about:'menu',help:'menu'};
+  var t=m[view]||'home',b=$('nav').querySelectorAll('button');
+  for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-v')===t);
+}
+
+/* ══════ RENDER ══════ */
+function grades(){
+  var h='<div class="gr">';
+  if(cat&&cat.grades)for(var i=0;i<cat.grades.length;i++){var g=cat.grades[i].grade;
+    h+='<button aria-pressed="'+(g===grade)+'" data-g="'+g+'">'+g+'</button>';}
+  return h+'</div>';
+}
+function card(f){
+  var c=extc(f.ext),o=unl.has(f.id),v=favs.has(f.id);
+  return '<div class="it">'+
+    '<div class="ic" style="background:'+c+'18;color:'+c+'">'+esc(f.ext||'?')+'</div>'+
+    '<button class="tx" data-d="'+esc(f.id)+'"><b>'+esc(f.title)+'</b>'+
+      '<i>'+esc(f.kind||f.subject||'')+' · '+size(f.bytes)+'</i></button>'+
+    '<button class="fav'+(v?' on':'')+'" data-f="'+esc(f.id)+'">'+(v?'★':'☆')+'</button>'+
+    '<button class="go'+(o?' open':'')+'" data-o="'+esc(f.id)+'">'+(o?'↗':'↓')+'</button></div>';
+}
+function none(i,t,p){return '<div class="empty"><u>'+i+'</u><b>'+t+'</b><p>'+p+'</p></div>';}
+
+function draw(){
+  if(!cat)return;
+  sc();
+  var el=$('main'),h='',g=gd(),it=items(),i,j;
+  $('hdSub').textContent='Синфи '+grade+' · '+it.length+' мавод';
+
+  if(view==='home'){
+    h=grades();
+    h+='<div class="tiles">';
+    for(i=0;i<SEC.length;i++){var s=SEC[i],n=0;
+      for(j=0;j<it.length;j++)if(secOf(it[j])===s.id)n++;
+      h+='<button class="tile'+(i===0?' wide':'')+'" data-s="'+s.id+'">'+
+        '<div class="ic" style="background:'+s.c+'1a;color:'+s.c+'">'+s.e+'</div>'+
+        '<span class="tt"><b>'+s.n+'</b><i>'+n+' мавод</i></span></button>';}
+    h+='</div>';
+    h+='<div class="wallet"><div class="bal"><b>'+fmtc(coins)+'</b><span>S COIN</span></div>'+
+      '<div class="spd">⚡ Суръат: <b>'+fmtr(rate)+'</b> дар як рӯз</div>'+
+      '<p>'+(rate>0
+        ? 'Тангаҳо худашон ҷамъ мешаванд. Ҳар реклама суръатро боз +'+fmtr(RATE_STEP)+' зиёд мекунад.'
+        : 'Рекламаро тамошо кунед — тангаҳо худашон ҷамъ шудан мегиранд.')+'</p>'+
+      '<button id="earn">Тамошо кардан · суръат +'+fmtr(RATE_STEP)+'</button></div>';
+    if(it.length){
+      h+='<div class="hh"><h2>Маводҳои охирин</h2></div><div class="lst">';
+      for(i=0;i<Math.min(6,it.length);i++)h+=card(it[i]);
+      h+='</div>';
+    }else h+=none('📂','Ҳоло мавод нест','Барои ин синф ҳанӯз мавод илова нашудааст.');
+  }
+
+  else if(view==='subjects'){
+    h=grades()+'<div class="hh"><h2>Фанҳои синфи '+grade+'</h2></div>';
+    var cn={};for(i=0;i<it.length;i++)cn[it[i].subject]=(cn[it[i].subject]||0)+1;
+    var list=((g&&g.subjects)||[]).concat((g&&g.extra)||[]);
+    var seen={};for(i=0;i<it.length;i++)if(list.indexOf(it[i].subject)<0&&!seen[it[i].subject]){
+      seen[it[i].subject]=1;list.push(it[i].subject);}
+    // фанҳои дорои мавод аввал — тартиби дохилӣ нигоҳ дошта мешавад
+    list.sort(function(a,b){return ((cn[b]||0)?1:0)-((cn[a]||0)?1:0);});
+    h+='<div class="lst">';
+    for(i=0;i<list.length;i++){var nm=list[i],k=cn[nm]||0;
+      h+='<button class="it" data-sb="'+esc(nm)+'">'+
+        '<div class="ic" style="background:'+(k?'#0d7a6f18':'#8a9aa218')+';color:'+(k?'#0d7a6f':'#8a9aa2')+';font-size:17px">📘</div>'+
+        '<div class="tx"><b>'+esc(nm)+'</b><i>'+(k?k+' мавод':'ҳоло холӣ')+'</i></div>'+
+        '<span class="ar">›</span></button>';}
+    h+='</div>';
+  }
+
+  else if(view==='subject'){
+    h='<div class="hh"><button class="bk" data-b="1">‹</button><h2>'+esc(curSub)+'</h2></div>';
+    var mine=[];for(i=0;i<it.length;i++)if(it[i].subject===curSub)mine.push(it[i]);
+    var kinds=[];for(i=0;i<mine.length;i++)if(kinds.indexOf(mine[i].kind)<0)kinds.push(mine[i].kind);
+    if(kinds.length>1){
+      h+='<div class="tags"><button class="'+(filt===''?'on':'')+'" data-t="">Ҳама · '+mine.length+'</button>';
+      for(i=0;i<kinds.length;i++){var kn=0;
+        for(j=0;j<mine.length;j++)if(mine[j].kind===kinds[i])kn++;
+        h+='<button class="'+(filt===kinds[i]?'on':'')+'" data-t="'+esc(kinds[i])+'">'+esc(kinds[i])+' · '+kn+'</button>';}
+      h+='</div>';
+    }
+    var show=filt?mine.filter(function(x){return x.kind===filt;}):mine;
+    if(!show.length)h+=none('📂','Мавод нест','Дар ин фан ҳоло мавод бор нашудааст.');
+    else{h+='<div class="lst">';for(i=0;i<show.length;i++)h+=card(show[i]);h+='</div>';}
+  }
+
+  else if(view==='section'){
+    var ss=sec(curSec),li=[];
+    for(i=0;i<it.length;i++)if(secOf(it[i])===curSec)li.push(it[i]);
+    h='<div class="hh"><button class="bk" data-b="1">‹</button><h2>'+ss.e+' '+ss.n+'</h2></div>'+
+      '<div class="sub">Синфи '+grade+' · '+li.length+' мавод</div>';
+    if(!li.length)h+=none('📂','Мавод нест','Дар ин бахш ҳоло мавод нест.');
+    else{h+='<div class="lst">';for(i=0;i<li.length;i++)h+=card(li[i]);h+='</div>';}
+  }
+
+  else if(view==='saved'){
+    h='<div class="hh"><h2>★ Захирашудаҳо</h2></div>';
+    var sv=[];for(i=0;i<it.length;i++)if(favs.has(it[i].id))sv.push(it[i]);
+    if(!sv.length)h+=none('★','Захира холист','Маводҳои заруриро бо тугмаи ★ нишон кунед.');
+    else{h+='<div class="lst">';for(i=0;i<sv.length;i++)h+=card(sv[i]);h+='</div>';}
+  }
+
+  else if(view==='search'){
+    var qv=nz($('q')?$('q').value:'');
+    if(!qv)h=none('🔍','Ҷустуҷӯ','Номи мавод, фан ё бахшро нависед.');
+    else{
+      var r=[];for(i=0;i<it.length;i++){var x=it[i];
+        if(nz(x.title).indexOf(qv)>=0||nz(x.subject).indexOf(qv)>=0||
+           nz(x.kind).indexOf(qv)>=0||nz(sec(secOf(x)).n).indexOf(qv)>=0)r.push(x);}
+      h='<div class="hh"><h2>Натиҷа · '+r.length+'</h2></div>';
+      if(!r.length)h+=none('🔍','Ёфт нашуд','Ибораи дигарро кӯшиш кунед.');
+      else{h+='<div class="lst">';for(i=0;i<r.length;i++)h+=card(r[i]);h+='</div>';}
+    }
+  }
+
+  else if(view==='detail'&&det){
+    var f=det,c=extc(f.ext),o=unl.has(f.id),v=favs.has(f.id);
+    h='<div class="hh"><button class="bk" data-b="1">‹</button><h2>Тафсилот</h2></div>'+
+      '<div class="dt"><div class="ic" style="background:'+c+'18;color:'+c+'">'+esc(f.ext||'?')+'</div>'+
+      '<h3>'+esc(f.title)+'</h3>'+
+      '<p>'+esc(f.subject||'')+' · '+esc(f.kind||'')+'</p>'+
+      '<p>'+sec(secOf(f)).n+' · Синфи '+grade+' · '+size(f.bytes)+'</p></div>';
+    if(f.excerpt)h+='<div class="card"><h4>Порчаи матн</h4><p class="ex">'+esc(f.excerpt)+'</p></div>';
+    h+='<div class="pad"><button class="bb" data-o="'+esc(f.id)+'" style="margin:0">'+
+      (o?'Кушодани мавод':'Гирифтани мавод')+'</button>'+
+      '<button class="bc" data-f="'+esc(f.id)+'" style="background:#fff;border-radius:14px;'+
+      'box-shadow:var(--sh);color:'+(v?'#d98704':'#44555c')+';font-weight:650">'+
+      (v?'★ Аз захира гирифтан':'☆ Захира кардан')+'</button></div>';
+  }
+
+  else if(view==='menu'){
+    h='<div class="hh"><h2>Меню</h2></div>'+
+      '<div class="wallet"><div class="bal"><b>'+fmtc(coins)+'</b><span>S COIN</span></div>'+
+      '<div class="spd">⚡ Суръат: <b>'+fmtr(rate)+'</b> дар як рӯз</div>'+
+      '<p>Кушодани як мавод — '+COST+' S COIN ё як реклама.</p>'+
+      '<button id="earn">Тамошо кардан · суръат +'+fmtr(RATE_STEP)+'</button></div>'+
+      '<div class="lst" style="margin-top:14px">'+
+      mi('★','#f0a315','Захирашудаҳо',favs.size+' мавод','data-v="saved"')+
+      mi('↓','#16a34a','Кушодашудаҳо',unl.size+' мавод','data-v="saved"')+
+      mi('⟳','#0d7a6f','Навсозӣ','Маводҳои навро санҷидан','id="rf"')+
+      mi('?','#2563eb','S COIN чист?','Тарзи кор','data-v="help"')+
+      mi('i','#4f46e5','Дар бораи барнома','Версия '+VER+' ('+VCODE+')','data-v="about"')+
+      '</div>';
+  }
+
+  else if(view==='help'){
+    h='<div class="hh"><button class="bk" data-b="1">‹</button><h2>S COIN чист?</h2></div>'+
+      '<div class="card"><h4>Тарзи кор</h4>'+
+      '<p>S COIN воҳиди дохилии барнома аст. Он пул нест ва харида намешавад.</p>'+
+      '<p>• Кушодани як мавод — <b>'+COST+' S COIN</b></p>'+
+      '<p>• Ҳар реклама суръати ҷамъшавиро <b>+'+fmtr(RATE_STEP)+' дар як рӯз</b> зиёд мекунад</p>'+
+      '<p>• Суръат ҳамеша боқӣ мемонад ва маҳдудият надорад</p>'+
+      '<p>• Масалан: 50 реклама → <b>'+fmtr(RATE_STEP*50)+' S COIN дар як рӯз</b></p>'+
+      '<p>• Тангаҳо худашон ҷамъ мешаванд, барнома кушода набошад ҳам</p>'+
+      '<p>• Ё рекламаро тамошо карда, маводро фавран ройгон кушоед</p>'+
+      '<p>Маводи кушодашуда ҳамеша дастрас мемонад.</p></div>'+
+      '<div class="card"><h4>Чаро реклама?</h4>'+
+      '<p>Реклама имкон медиҳад, ки ҳамаи маводҳо барои омӯзгорон ройгон бимонанд.</p></div>';
+  }
+
+  else if(view==='about'){
+    h='<div class="hh"><button class="bk" data-b="1">‹</button><h2>Дар бораи барнома</h2></div>'+
+      '<div class="dt"><div class="ic" style="background:#0d7a6f18;color:#0d7a6f;font-size:30px">📚</div>'+
+      '<h3>Маводҳои омӯзгор</h3><p>Версия '+VER+' ('+VCODE+')'+(MODE==='DEMO'?' · DEMO':'')+'</p>'+
+      '<p>Маводҳои таълимӣ барои омӯзгорони синфҳои 5–11</p></div>'+
+      '<div class="card"><h4>Бахшҳо</h4>';
+    for(i=0;i<SEC.length;i++)h+='<p>'+SEC[i].e+'  '+SEC[i].n+'</p>';
+    h+='</div>';
+  }
+
+  el.innerHTML=h;
+  wire(el);
+}
+function mi(ic,c,t,s,attr){
+  return '<button class="it" '+attr+'><div class="ic" style="background:'+c+'18;color:'+c+';font-size:16px">'+ic+'</div>'+
+    '<div class="tx"><b>'+t+'</b><i>'+s+'</i></div><span class="ar">›</span></button>';
+}
+
+/* ══════ EVENTS ══════ */
+function wire(el){
+  var n,i;
+  function each(sel,fn){n=el.querySelectorAll(sel);for(i=0;i<n.length;i++)fn(n[i]);}
+  each('[data-g]',function(b){b.onclick=function(){grade=+b.getAttribute('data-g');filt='';draw();window.scrollTo(0,0);};});
+  each('[data-s]',function(b){b.onclick=function(){go('section',b.getAttribute('data-s'));};});
+  each('[data-sb]',function(b){b.onclick=function(){go('subject',b.getAttribute('data-sb'));};});
+  each('[data-t]',function(b){b.onclick=function(){filt=b.getAttribute('data-t');draw();};});
+  each('[data-d]',function(b){b.onclick=function(){var f=find(b.getAttribute('data-d'));if(f)go('detail',f);};});
+  each('[data-o]',function(b){b.onclick=function(){
+    var f=find(b.getAttribute('data-o'));if(!f)return;
+    if(unl.has(f.id))open(f);else ask(f);};});
+  each('[data-f]',function(b){b.onclick=function(){var id=b.getAttribute('data-f');
+    if(favs.has(id)){favs.delete(id);toast('Аз захира гирифта шуд');}
+    else{favs.add(id);toast('Захира шуд');}sf();draw();};});
+  each('[data-b]',function(b){b.onclick=back;});
+  each('[data-v]',function(b){b.onclick=function(){go(b.getAttribute('data-v'));};});
+  var e=el.querySelector('#earn');if(e)e.onclick=earn;
+  var r=el.querySelector('#rf');if(r)r.onclick=function(){
+    toast('Санҷида истодааст…');
+    load(true).then(function(){toast('Ҳама чиз нав аст');}).catch(function(){toast('Навсозӣ нашуд');});};
+}
+
+var nb=$('nav').querySelectorAll('button');
+for(var z=0;z<nb.length;z++)(function(b){b.onclick=function(){go(b.getAttribute('data-v'));};})(nb[z]);
+$('chip').onclick=function(){go('help');};
+
+var qt;
+$('q').addEventListener('input',function(){
+  var v=this.value;clearTimeout(qt);
+  qt=setTimeout(function(){
+    if(v.trim()){if(view!=='search'){stack.push({v:view,s:curSub,c:curSec,f:filt,d:det});view='search';tabs();}draw();}
+    else if(view==='search')back();
+  },170);
+});
+
+if(MODE==='DEMO'){var d=document.createElement('div');d.className='badge';d.textContent='DEMO';document.body.appendChild(d);}
+if(native){var ab=$('adbar');if(ab)ab.hidden=true;}
+if(native&&Ap){try{Ap.addListener('backButton',function(){if(!back()&&Ap.exitApp)Ap.exitApp();});}catch(e){}}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  accrue();
+  if(cat){draw();load(false).catch(function(){});}
+});
+
+/* ══════ BOOT ══════ */
+var out=false;
+function hide(){if(out)return;out=true;var b=$('boot');if(!b)return;
+  b.classList.add('out');setTimeout(function(){b.hidden=true;},500);}
+setTimeout(hide,9000);
+accrue();
+
+if(window.__MOCK__){
+  cat=window.__MOCK__;ver='mock';
+  var hv=decodeURIComponent((location.hash||'').slice(1));
+  if(hv){var p=hv.split('|');
+    if(p[1])grade=+p[1]||5;
+    if(p[0]==='subject'){view='subject';curSub=p[2]||'';}
+    else if(p[0]==='section'){view='section';curSec=p[2]||'';}
+    else if(p[0]==='detail'){var df=find(p[2]);if(df){view='detail';det=df;}}
+    else if(p[0]==='sheet'){view='home';}
+    else if(p[0]){view=p[0];}
+    tabs();
+  }
+  draw();hide();
+  if(hv&&hv.indexOf('sheet')===0){var sf2=items()[0];if(sf2)ask(sf2);}
+}
+else{
+  $('main').innerHTML='<div class="sk"><div></div><div></div><div></div><div></div></div>';
+  Ads.init()
+    .then(function(){return Ads.inter();})
+    .then(function(){return load(true);})
+    .then(function(){hide();startPoll();})
+    .catch(function(){hide();if(!cat)fail();else startPoll();});
+}
+
+})();
+</script>
 </body>
 </html>
