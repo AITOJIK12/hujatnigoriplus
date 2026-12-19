@@ -166,7 +166,7 @@ def build(base, extracts=True, tracked=None):
             with f.open("rb") as stream:
                 hashobj=hashlib.sha256()
                 for block in iter(lambda:stream.read(512*1024),b""):hashobj.update(block)
-            docs={"id":identity,"title":f.name,"section":category(f.relative_to(base)),"subject":subject,
+            docs={"id":identity,"title":f.name,"path":relative,"root":relative.split("/")[0],"section":category(f.relative_to(base)),"subject":subject,
                   "kind":kind,"ext":ext.upper(),"bytes":f.stat().st_size,
                   "rev":hashobj.hexdigest()[:24],"excerpt":snippet(f,ext) if extracts else ""}
             documents.append(docs)
